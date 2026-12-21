@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ExternalLink, MoreHorizontal, Pencil, Search, Trash2 } from "lucide-react";
+import { ExternalLink, Inbox, MoreHorizontal, Pencil, Search, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { timeAgo } from "@/lib/format";
 import { CompanyLogo } from "@/components/jobs/CompanyLogo";
@@ -29,12 +29,14 @@ type JobsTableProps = {
   jobs: Job[];
   /** Jobs whose featured switch is waiting for the API. */
   pending: Set<string>;
+  /** Applications per job id; null while they load. */
+  applicantCounts: Map<string, number> | null;
   onEdit: (job: Job) => void;
   onDelete: (job: Job) => void;
   onToggleFeatured: (job: Job) => void;
 };
 
-export function JobsTable({ jobs, pending, onEdit, onDelete, onToggleFeatured }: JobsTableProps) {
+export function JobsTable({ jobs, pending, applicantCounts, onEdit, onDelete, onToggleFeatured }: JobsTableProps) {
   const [query, setQuery] = useState("");
   const [view, setView] = useState<View>("all");
 
@@ -102,6 +104,7 @@ export function JobsTable({ jobs, pending, onEdit, onDelete, onToggleFeatured }:
               <TableHead className="h-11 pl-5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Job</TableHead>
               <TableHead className="hidden text-xs font-semibold tracking-wide text-muted-foreground uppercase md:table-cell">Category</TableHead>
               <TableHead className="hidden text-xs font-semibold tracking-wide text-muted-foreground uppercase lg:table-cell">Posted</TableHead>
+              <TableHead className="hidden text-xs font-semibold tracking-wide text-muted-foreground uppercase sm:table-cell">Applicants</TableHead>
               <TableHead className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Featured</TableHead>
               <TableHead className="w-12 pr-3 sm:pr-5">
                 <span className="sr-only">Actions</span>
@@ -134,6 +137,9 @@ export function JobsTable({ jobs, pending, onEdit, onDelete, onToggleFeatured }:
                   </span>
                 </TableCell>
                 <TableCell className="hidden text-sm text-muted-foreground lg:table-cell">{timeAgo(job.createdAt) ?? "—"}</TableCell>
+                <TableCell className="hidden sm:table-cell">
+                  <ApplicantCount jobId={job._id} title={job.title} count={applicantCounts?.get(job._id)} loading={!applicantCounts} />
+                </TableCell>
                 <TableCell>
                   <Switch
                     checked={Boolean(job.featured)}
@@ -155,6 +161,10 @@ export function JobsTable({ jobs, pending, onEdit, onDelete, onToggleFeatured }:
                         <Pencil aria-hidden />
                         Edit
                       </DropdownMenuItem>
+                      <DropdownMenuItem render={<Link href={`/admin/applications?job=${job._id}`} />}>
+                        <Inbox aria-hidden />
+                        Applicants
+                      </DropdownMenuItem>
                       <DropdownMenuItem render={<Link href={`/jobs/${job._id}`} target="_blank" rel="noreferrer" />}>
                         <ExternalLink aria-hidden />
                         View live
@@ -173,5 +183,21 @@ export function JobsTable({ jobs, pending, onEdit, onDelete, onToggleFeatured }:
         </Table>
       )}
     </section>
+  );
+}
+
+function ApplicantCount({ jobId, title, count = 0, loading }: { jobId: string; title: string; count?: number; loading: boolean }) {
+  if (loading) return <span className="text-sm text-muted-foreground">—</span>;
+  if (count === 0) return <span className="text-sm text-muted-foreground">None yet</span>;
+
+  return (
+    <Link
+      href={`/admin/applications?job=${jobId}`}
+      aria-label={`${count} ${count === 1 ? "applicant" : "applicants"} for ${title}`}
+      className="inline-flex h-7 items-center gap-1.5 rounded-full bg-primary/10 px-2.5 text-sm font-semibold text-primary tabular-nums transition-colors hover:bg-primary/20"
+    >
+      <Inbox className="size-3.5" aria-hidden />
+      {count}
+    </Link>
   );
 }

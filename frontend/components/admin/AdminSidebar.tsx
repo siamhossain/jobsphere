@@ -2,13 +2,23 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Globe, LayoutDashboard, LogOut, Plus } from "lucide-react";
+import { Globe, Inbox, LayoutDashboard, LogOut, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { initials } from "@/lib/format";
 import { useAuth } from "@/context/AuthContext";
 
-const links = [
+export const adminLinks = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/applications", label: "Applications", icon: Inbox },
+];
+
+/** Dashboard covers /admin and job editing; Applications its own pages. */
+export function isActiveAdminLink(href: string, pathname: string) {
+  return href === "/admin" ? pathname === "/admin" || pathname.startsWith("/admin/edit") : pathname.startsWith(href);
+}
+
+const links = [
+  ...adminLinks,
   { href: "/admin?new=1", label: "Post a job", icon: Plus },
   { href: "/jobs", label: "View live site", icon: Globe },
 ];
@@ -25,7 +35,7 @@ export function AdminSidebar() {
         <nav>
           <ul className="flex flex-col gap-0.5">
             {links.map(({ href, label, icon: Icon }) => {
-              const active = href === "/admin" && pathname.startsWith("/admin");
+              const active = isActiveAdminLink(href, pathname);
               return (
                 <li key={href}>
                   <Link

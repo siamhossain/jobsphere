@@ -39,3 +39,14 @@ export type ApplicationInput = {
   resume_link: string;
   cover_note?: string;
 };
+
+/** A job as it appears inside an application: just enough to label it. */
+export type ApplicationJob = Pick<Job, "_id" | "title" | "company" | "location">;
+
+export type Application = Omit<ApplicationInput, "job_id"> & {
+  _id: string;
+  /** The job applied to, or null if it has since been deleted. */
+  job_id: ApplicationJob | null;
+  createdAt: string;
+  updatedAt: string;
+};

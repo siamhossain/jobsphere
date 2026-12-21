@@ -12,6 +12,7 @@ import { JobsTable } from "@/components/admin/JobsTable";
 import { JobFormDialog } from "@/components/admin/JobFormDialog";
 import { DeleteJobDialog } from "@/components/admin/DeleteJobDialog";
 import { useAdminError } from "@/components/admin/useAdminError";
+import { countByJob, useApplications } from "@/components/admin/useApplications";
 import type { Job } from "@/types/job";
 
 const byNewest = (a: Job, b: Job) => (b.createdAt ?? "").localeCompare(a.createdAt ?? "");
@@ -31,6 +32,9 @@ export function AdminDashboard({ initialJobs }: { initialJobs: Job[] }) {
   // "Post a job" in the navbar links to /admin?new=1.
   const createFromLink = searchParams.get("new") === "1";
   const formOpen = creating || createFromLink || Boolean(editing);
+
+  const { applications } = useApplications();
+  const applicantCounts = useMemo(() => (applications ? countByJob(applications) : null), [applications]);
 
   const categories = useMemo(() => [...new Set(jobs.map((j) => j.category.trim()))].sort(), [jobs]);
 
@@ -78,11 +82,12 @@ export function AdminDashboard({ initialJobs }: { initialJobs: Job[] }) {
         </Button>
       </header>
 
-      <StatsCards jobs={jobs} />
+      <StatsCards jobs={jobs} applications={applications} />
 
       <JobsTable
         jobs={jobs}
         pending={pending}
+        applicantCounts={applicantCounts}
         onEdit={setEditing}
         onDelete={setDeleting}
         onToggleFeatured={toggleFeatured}

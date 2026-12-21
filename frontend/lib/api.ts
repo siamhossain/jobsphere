@@ -1,6 +1,6 @@
 import { API_URL } from "@/lib/config";
 import { getToken } from "@/lib/auth";
-import type { ApplicationInput, Job, JobFilters, JobInput } from "@/types/job";
+import type { Application, ApplicationInput, Job, JobFilters, JobInput } from "@/types/job";
 
 export class ApiError extends Error {
   constructor(
@@ -77,3 +77,7 @@ export const deleteJob = (id: string) => request<void>(`/jobs/${id}`, { method: 
 
 export const applyToJob = (data: ApplicationInput) =>
   request<unknown>("/applications", { method: "POST", body: data, auth: true });
+
+/** Admin only. Newest first; pass a job id to see one job's applicants. */
+export const getApplications = (jobId?: string) =>
+  request<Application[]>(`/applications${jobId ? `?job=${encodeURIComponent(jobId)}` : ""}`, { auth: true });

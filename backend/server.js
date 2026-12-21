@@ -6,7 +6,7 @@ const connectDB = require("./config/db");
 const jobRoutes = require("./routes/jobRoutes");
 const applicationRoutes = require("./routes/applicationRoutes");
 const authRoutes = require("./routes/authRoutes");
-
+const aiRoutes = require("./routes/aiRoutes");
 
 connectDB();
 
@@ -18,6 +18,7 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/jobs", jobRoutes);
 app.use("/api/applications", applicationRoutes);
+app.use("/api/ai", aiRoutes);
 
 
 app.listen(5000, () => {

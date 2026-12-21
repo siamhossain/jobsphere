@@ -6,6 +6,7 @@ import Footer from "@/components/layout/Footer";
 import { AuthProvider } from "@/context/AuthContext";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/config";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -21,12 +22,19 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "JobSphere: find the job that fits your life",
-    template: "%s · JobSphere",
+    default: `${SITE_NAME}: find the job that fits your life`,
+    template: `%s · ${SITE_NAME}`,
   },
-  description:
-    "Search thousands of roles from teams that are hiring now, filter by category and location, and apply in minutes.",
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_US",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
@@ -43,8 +51,16 @@ export default function RootLayout({
       <body className="min-h-dvh">
         <AuthProvider>
           <TooltipProvider>
+            <a
+              href="#main"
+              className="fixed top-3 left-3 z-[100] -translate-y-20 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition-transform focus:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              Skip to content
+            </a>
             <Navbar />
-            <main>{children}</main>
+            <main id="main" tabIndex={-1} className="outline-none">
+              {children}
+            </main>
             <Footer />
             <Toaster position="top-center" richColors={false} />
           </TooltipProvider>

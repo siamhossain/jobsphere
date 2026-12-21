@@ -6,6 +6,7 @@ import FeaturedJobCards from "@/components/home/Featured/FeaturedJobCards";
 export const metadata: Metadata = {
   title: "Featured jobs",
   description: "Hand-picked roles from teams that are actively hiring.",
+  alternates: { canonical: "/jobs/featured" },
 };
 
 export default function FeaturedJobsPage() {

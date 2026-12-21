@@ -6,6 +6,7 @@ import LatestJobCards from "@/components/home/Latest/LatestJobCards";
 export const metadata: Metadata = {
   title: "Latest jobs",
   description: "The newest openings on JobSphere.",
+  alternates: { canonical: "/jobs/latest" },
 };
 
 export default function LatestJobsPage() {

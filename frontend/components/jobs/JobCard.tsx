@@ -46,7 +46,7 @@ export function JobCard({ job, variant = "compact", className }: JobCardProps) {
   const badges = (
     <div className="flex flex-wrap gap-2">
       {job.featured && (
-        <Pill className="bg-coral/15 text-coral">
+        <Pill className="bg-coral/15 text-coral-soft">
           <Star className="size-3 fill-current" aria-hidden />
           Featured
         </Pill>
@@ -107,7 +107,7 @@ export function JobCard({ job, variant = "compact", className }: JobCardProps) {
       <div className="flex items-start justify-between gap-3">
         <CompanyLogo company={job.company} size="md" />
         {job.featured && (
-          <Pill className="bg-coral/15 text-coral">
+          <Pill className="bg-coral/15 text-coral-soft">
             <Star className="size-3 fill-current" aria-hidden />
             Featured
           </Pill>

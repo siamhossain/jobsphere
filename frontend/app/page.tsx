@@ -1,4 +1,8 @@
+import type { Metadata } from "next";
+
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 import { getHomeData } from "@/lib/home";
 import HeroSection from "@/components/home/HeroSection";

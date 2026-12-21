@@ -6,6 +6,7 @@ import { RegisterForm } from "@/components/auth/RegisterForm";
 export const metadata: Metadata = {
   title: "Create your account",
   description: "Create a free JobSphere account and apply for jobs in a minute.",
+  alternates: { canonical: "/register" },
 };
 
 type Props = { searchParams: Promise<{ redirect?: string | string[] }> };

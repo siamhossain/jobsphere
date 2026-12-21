@@ -14,6 +14,7 @@ import type { Job } from "@/types/job";
 export const metadata: Metadata = {
   title: "Find jobs",
   description: "Search and filter every open role on JobSphere by keyword, category and location.",
+  alternates: { canonical: "/jobs" },
 };
 
 type Props = {

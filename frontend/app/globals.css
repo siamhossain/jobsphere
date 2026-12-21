@@ -2,9 +2,6 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Legacy helpers (container-main, heading-*, nav-link). Removed once Phases 2–3 rebuild the pages. */
-@import "../styles/typography.css";
-
 @custom-variant dark (&:is(.dark *));
 
 /*
@@ -19,6 +16,8 @@
   --lime: #c6f432;
   --lime-hover: #b4e21f;
   --coral: #ff7a59;
+  /* Coral for small text on coral-tinted backgrounds: keeps 4.5:1 contrast. */
+  --coral-soft: #ffa88f;
   --forest-950: #0b1f1a; /* page background */
   --forest-900: #112b24; /* sections, muted surfaces */
   --forest-800: #163a31; /* cards, popovers */
@@ -106,6 +105,7 @@
   --color-lime: var(--lime);
   --color-lime-hover: var(--lime-hover);
   --color-coral: var(--coral);
+  --color-coral-soft: var(--coral-soft);
   --color-surface: var(--forest-900);
   --color-forest-950: var(--forest-950);
   --color-forest-900: var(--forest-900);
@@ -113,14 +113,33 @@
   --color-forest-700: var(--forest-700);
   --color-forest-600: var(--forest-600);
 
-  /* Legacy names used by pages not yet rebuilt */
-  --color-heading: var(--foreground);
-  --color-text: var(--muted-foreground);
-  --color-nav: var(--muted-foreground);
-
   /* Company strip on the landing page */
   --animate-marquee: marquee 40s linear infinite;
-  @keyframes marquee {
+
+  /* Hero cards: rise in, then float gently. Used with motion-safe: so reduced-motion users get none. */
+  --animate-hero-enter: hero-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-hero-float: hero-float 6s ease-in-out infinite;
+  --animate-bar-grow: bar-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  @keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes hero-float {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes marquee {
     to {
       transform: translateX(-50%);
     }

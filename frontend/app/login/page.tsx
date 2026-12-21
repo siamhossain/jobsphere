@@ -6,6 +6,7 @@ import { LoginForm } from "@/components/auth/LoginForm";
 export const metadata: Metadata = {
   title: "Log in",
   description: "Log in to JobSphere to apply for jobs.",
+  alternates: { canonical: "/login" },
 };
 
 type Props = { searchParams: Promise<{ redirect?: string | string[] }> };

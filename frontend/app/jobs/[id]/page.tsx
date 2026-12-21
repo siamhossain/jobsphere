@@ -6,6 +6,7 @@ import { ArrowLeft, Building2, CalendarDays, Layers, MapPin, Star } from "lucide
 import { ApiError, getJobById, getJobs } from "@/lib/api";
 import { timeAgo } from "@/lib/format";
 import { categoryHref } from "@/lib/categories";
+import { SITE_URL } from "@/lib/config";
 import { Container } from "@/components/shared/Container";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { CompanyLogo } from "@/components/jobs/CompanyLogo";
@@ -32,9 +33,40 @@ const loadJob = cache(async (id: string): Promise<Job | null> => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const job = await loadJob((await params).id).catch(() => null);
   if (!job) return { title: "Job not found" };
+  const title = `${job.title} at ${job.company}`;
+  const description = summary(job.description);
   return {
-    title: `${job.title} at ${job.company}`,
-    description: job.description.slice(0, 155),
+    title,
+    description,
+    alternates: { canonical: `/jobs/${job._id}` },
+    openGraph: { title, description, url: `/jobs/${job._id}` },
+  };
+}
+
+/** First ~155 characters of the description on one line, cut at a word. */
+function summary(text: string) {
+  const flat = text.replace(/\s+/g, " ").trim();
+  return flat.length <= 155 ? flat : `${flat.slice(0, 155).replace(/\s+\S*$/, "")}…`;
+}
+
+/**
+ * schema.org JobPosting, so search engines can show the job in their job listings.
+ * Only fields we really have are included.
+ */
+function jobPostingJsonLd(job: Job) {
+  const remote = /remote/i.test(job.location);
+  return {
+    "@context": "https://schema.org",
+    "@type": "JobPosting",
+    title: job.title,
+    description: job.description,
+    datePosted: job.createdAt,
+    hiringOrganization: { "@type": "Organization", name: job.company },
+    industry: job.category,
+    ...(remote
+      ? { jobLocationType: "TELECOMMUTE" }
+      : { jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: job.location } } }),
+    url: `${SITE_URL}/jobs/${job._id}`,
   };
 }
 
@@ -61,6 +93,12 @@ export default async function JobDetailsPage({ params }: Props) {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        // "<" is escaped so text in a job can't close this script tag.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingJsonLd(job)).replace(/</g, "\\u003c") }}
+      />
+
       {/* Header */}
       <div className="relative overflow-hidden border-b border-border bg-surface pt-[72px]">
         <div
@@ -81,7 +119,7 @@ export default async function JobDetailsPage({ params }: Props) {
             <div className="flex min-w-0 flex-col gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 {job.featured && (
-                  <span className="inline-flex h-7 items-center gap-1 rounded-full bg-coral/15 px-3 text-xs font-semibold text-coral">
+                  <span className="inline-flex h-7 items-center gap-1 rounded-full bg-coral/15 px-3 text-xs font-semibold text-coral-soft">
                     <Star className="size-3 fill-current" aria-hidden />
                     Featured
                   </span>

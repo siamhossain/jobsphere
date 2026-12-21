@@ -23,6 +23,15 @@ export type JobFilters = {
   category?: string;
 };
 
+export type JobSort = "newest" | "oldest" | "title";
+
+/** Everything the /jobs page reads from the URL. */
+export type JobSearchParams = JobFilters & {
+  sort?: JobSort;
+  /** "1" shows featured jobs only. */
+  featured?: string;
+};
+
 export type ApplicationInput = {
   job_id: string;
   name: string;

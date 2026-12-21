@@ -69,3 +69,4 @@ temp/
 # Optional: Uploads folder (if needed)
 # Uncomment if your backend stores uploaded files
 # uploads/
+.claude/settings.local.json

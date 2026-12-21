@@ -3,16 +3,26 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { MapPin, Search } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+type HeroSearchProps = {
+  defaultSearch?: string;
+  defaultLocation?: string;
+  /** Other /jobs params to keep when searching again, e.g. the chosen category. */
+  keep?: Record<string, string | undefined>;
+  className?: string;
+};
 
 /** Keyword + location search that sends people to /jobs with the filters in the URL. */
-export function HeroSearch() {
+export function HeroSearch({ defaultSearch = "", defaultLocation = "", keep, className }: HeroSearchProps) {
   const router = useRouter();
-  const [search, setSearch] = useState("");
-  const [location, setLocation] = useState("");
+  const [search, setSearch] = useState(defaultSearch);
+  const [location, setLocation] = useState(defaultLocation);
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(keep ?? {})) if (value) params.set(key, value);
     if (search.trim()) params.set("search", search.trim());
     if (location.trim()) params.set("location", location.trim());
     const query = params.toString();
@@ -23,14 +33,16 @@ export function HeroSearch() {
     <form
       onSubmit={onSubmit}
       role="search"
-      className="flex flex-col gap-1.5 rounded-2xl border border-border bg-card p-1.5 shadow-[0_20px_60px_-20px_rgb(0_0_0/0.5)] sm:flex-row sm:items-center"
+      className={cn(
+        "flex flex-col gap-1.5 rounded-2xl border border-border bg-card p-1.5 shadow-[0_20px_60px_-20px_rgb(0_0_0/0.5)] sm:flex-row sm:items-center",
+        className,
+      )}
     >
       <label className="flex min-h-12 flex-[1.3] items-center gap-3 rounded-xl px-4 transition-colors focus-within:bg-forest-700/60">
         <Search className="size-5 shrink-0 text-primary" aria-hidden />
         <span className="sr-only">Job title or keyword</span>
         <input
-          id="hero-search"
-          value={search}
+                    value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Job title or keyword"
           autoComplete="off"
@@ -44,8 +56,7 @@ export function HeroSearch() {
         <MapPin className="size-5 shrink-0 text-primary" aria-hidden />
         <span className="sr-only">Location</span>
         <input
-          id="hero-location"
-          value={location}
+                    value={location}
           onChange={(e) => setLocation(e.target.value)}
           placeholder="City or remote"
           autoComplete="off"

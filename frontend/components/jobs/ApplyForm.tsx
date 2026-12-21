@@ -1,118 +1,147 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { toast } from "sonner";
+import { Loader2, Send } from "lucide-react";
 import { applyToJob } from "@/lib/api";
-import { isValidEmail, isValidURL } from "@/lib/validators";
-import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 
-export default function ApplyForm({ jobId }: { jobId: string }) {
-  const router = useRouter();
+const COVER_NOTE_MAX = 1000;
 
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    resume_link: "",
-    cover_note: "",
+/** Adds https:// when someone types "drive.google.com/…". */
+const withProtocol = (url: string) => (/^https?:\/\//i.test(url) ? url : `https://${url}`);
+
+const schema = z.object({
+  name: z.string().trim().min(2, "Enter your full name"),
+  email: z.email("Enter a valid email address"),
+  resume_link: z
+    .string()
+    .trim()
+    .min(1, "Add a link to your CV")
+    .transform(withProtocol)
+    .pipe(z.url({ protocol: /^https?$/, hostname: z.regexes.domain, error: "Enter a valid link, like https://…" })),
+  cover_note: z.string().trim().max(COVER_NOTE_MAX, `Keep it under ${COVER_NOTE_MAX} characters`).optional(),
+});
+
+type FormInput = z.input<typeof schema>;
+type FormOutput = z.output<typeof schema>;
+
+type ApplyFormProps = {
+  jobId: string;
+  defaultName?: string;
+  onSuccess?: () => void;
+};
+
+export function ApplyForm({ jobId, defaultName = "", onSuccess }: ApplyFormProps) {
+  const {
+    register,
+    handleSubmit,
+    control,
+    formState: { errors, isSubmitting },
+  } = useForm<FormInput, unknown, FormOutput>({
+    resolver: zodResolver(schema),
+    defaultValues: { name: defaultName, email: "", resume_link: "", cover_note: "" },
+    mode: "onTouched",
   });
 
-  const [token, setToken] = useState<string | null>(null);
+  const noteLength = useWatch({ control, name: "cover_note" })?.length ?? 0;
 
-  // get token safely (client side)
-  useEffect(() => {
-    const storedToken = localStorage.getItem("token");
-    setToken(storedToken);
-  }, []);
-
-  const normalizeURL = (url: string) => {
-    if (!url.startsWith("http://") && !url.startsWith("https://")) {
-      return "https://" + url;
-    }
-    return url;
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    // Not logged in → redirect
-    if (!token) {
-      router.push(`/login?redirect=/jobs/${jobId}`);
-      return;
-    }
-
-    const formattedURL = normalizeURL(form.resume_link);
-
-    // validations
-    if (!form.name || !form.email || !form.resume_link) {
-      alert("Please fill all required fields");
-      return;
-    }
-
-    if (!isValidEmail(form.email)) {
-      alert("Invalid email");
-      return;
-    }
-
-    if (!isValidURL(formattedURL)) {
-      alert("Invalid resume URL (use https://...)");
-      return;
-    }
-
+  const onSubmit = async (data: FormOutput) => {
     try {
-      await applyToJob({
-        ...form,
-        resume_link: formattedURL,
-        job_id: jobId,
+      await applyToJob({ ...data, job_id: jobId });
+      toast.success("Application sent", { description: "The employer will contact you by email." });
+      onSuccess?.();
+    } catch (error) {
+      toast.error("Couldn't send your application", {
+        description: error instanceof Error ? error.message : "Please try again in a moment.",
       });
-
-      alert("Application submitted");
-    } catch (error: any) {
-      alert(error.message || "Something went wrong");
     }
   };
+
+  const inputClass = "h-11 rounded-xl px-3.5 text-[15px]";
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 mt-6">
-      <input
-        type="text"
-        placeholder="Name"
-        className="w-full border p-2"
-        onChange={(e) => setForm({ ...form, name: e.target.value })}
-      />
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-6">
+      <FieldGroup className="gap-5">
+        <Field data-invalid={Boolean(errors.name)}>
+          <FieldLabel htmlFor="apply-name">Full name</FieldLabel>
+          <Input
+            id="apply-name"
+            autoComplete="name"
+            aria-invalid={Boolean(errors.name)}
+            className={inputClass}
+            {...register("name")}
+          />
+          <FieldError errors={[errors.name]} />
+        </Field>
 
-      <input
-        type="email"
-        placeholder="Email"
-        className="w-full border p-2"
-        onChange={(e) => setForm({ ...form, email: e.target.value })}
-      />
+        <Field data-invalid={Boolean(errors.email)}>
+          <FieldLabel htmlFor="apply-email">Email</FieldLabel>
+          <Input
+            id="apply-email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            aria-invalid={Boolean(errors.email)}
+            className={inputClass}
+            {...register("email")}
+          />
+          <FieldError errors={[errors.email]} />
+        </Field>
 
-      <input
-        type="url"
-        placeholder="https://your-resume-link.com"
-        className="w-full border p-2"
-        onChange={(e) => setForm({ ...form, resume_link: e.target.value })}
-      />
+        <Field data-invalid={Boolean(errors.resume_link)}>
+          <FieldLabel htmlFor="apply-resume">Link to your CV</FieldLabel>
+          <Input
+            id="apply-resume"
+            type="url"
+            inputMode="url"
+            placeholder="https://drive.google.com/…"
+            aria-invalid={Boolean(errors.resume_link)}
+            aria-describedby="apply-resume-hint"
+            className={inputClass}
+            {...register("resume_link")}
+          />
+          <FieldDescription id="apply-resume-hint">Google Drive, Dropbox, LinkedIn or your own site.</FieldDescription>
+          <FieldError errors={[errors.resume_link]} />
+        </Field>
 
-      <textarea
-        placeholder="Cover Note"
-        className="w-full border p-2"
-        onChange={(e) => setForm({ ...form, cover_note: e.target.value })}
-      />
+        <Field data-invalid={Boolean(errors.cover_note)}>
+          <div className="flex items-baseline justify-between gap-3">
+            <FieldLabel htmlFor="apply-note">
+              Cover note <span className="font-normal text-muted-foreground">(optional)</span>
+            </FieldLabel>
+            <span
+              className={noteLength > COVER_NOTE_MAX ? "text-xs text-destructive" : "text-xs text-muted-foreground"}
+              aria-hidden
+            >
+              {noteLength}/{COVER_NOTE_MAX}
+            </span>
+          </div>
+          <Textarea
+            id="apply-note"
+            rows={4}
+            placeholder="A few lines on why you're a good fit."
+            aria-invalid={Boolean(errors.cover_note)}
+            className="min-h-28 rounded-xl px-3.5 py-3 text-[15px]"
+            {...register("cover_note")}
+          />
+          <FieldError errors={[errors.cover_note]} />
+        </Field>
+      </FieldGroup>
 
-      {/* submit Button */}
-      <button
-        type="submit"
-        onClick={() => {
-          if (!token) {
-            router.push(`/login?redirect=/jobs/${jobId}`);
-          }
-        }}
-        className={`px-6 py-2 rounded text-white ${
-          token ? "bg-primary cursor-pointer" : "bg-gray-400 cursor-not-allowed"
-        }`}
-      >
-        {token ? "Apply Now" : "Login to Apply"}
-      </button>
+      <Button type="submit" size="xl" disabled={isSubmitting} className="w-full rounded-full hover:bg-lime-hover">
+        {isSubmitting ? (
+          <Loader2 className="size-4 animate-spin" aria-hidden />
+        ) : (
+          <Send className="size-4" aria-hidden />
+        )}
+        {isSubmitting ? "Sending…" : "Send application"}
+      </Button>
     </form>
   );
 }

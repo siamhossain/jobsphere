@@ -85,7 +85,7 @@ export default function Navbar() {
           ) : user ? (
             <>
               {isAdmin && (
-                <Link href="/admin" className={pillPrimary}>
+                <Link href="/admin?new=1" className={pillPrimary}>
                   <Plus className="size-4" aria-hidden />
                   Post a job
                 </Link>

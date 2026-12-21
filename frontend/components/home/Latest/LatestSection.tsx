@@ -1,17 +1,16 @@
-import Heading from "@/components/home/Heading";
-import LatestJobCards from "@/components/home/Latest//LatestJobCards";
+import { Section } from "@/components/shared/Section";
+import { SectionHeader } from "@/components/shared/SectionHeader";
+import LatestJobCards from "@/components/home/Latest/LatestJobCards";
 
 export default function LatestSection() {
   return (
-    <section className="latest-job-section pb-20 bg-white">
-      <div className="container-main">
-        <Heading
-          title="Latest"
-          coloredTitle=" Jobs"
-          buttonText="Show All Jobs"
-        />
-        <LatestJobCards />
-      </div>
-    </section>
+    <Section>
+      <SectionHeader
+        title="Latest jobs"
+        description="Fresh openings, newest first."
+        action={{ label: "Show all jobs", href: "/jobs/latest" }}
+      />
+      <LatestJobCards limit={8} />
+    </Section>
   );
 }

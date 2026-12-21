@@ -1,44 +1,161 @@
-/* Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap');
-
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-/* Components */
+/* Legacy helpers (container-main, heading-*, nav-link). Removed once Phases 2–3 rebuild the pages. */
 @import "../styles/typography.css";
 
-/* Theme variables */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * JobSphere theme: "Midnight Lime"
+ * Deep forest-black ground, electric lime actions, coral highlights.
+ * The site is dark-only: these values are the single source of truth.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #0a0a29;
+  color-scheme: dark;
 
-  /* Colors */
+  /* Brand palette */
+  --lime: #c6f432;
+  --lime-hover: #b4e21f;
+  --coral: #ff7a59;
+  --forest-950: #0b1f1a; /* page background */
+  --forest-900: #112b24; /* sections, muted surfaces */
+  --forest-800: #163a31; /* cards, popovers */
+  --forest-700: #1c4539; /* secondary, hover surfaces */
+  --forest-600: #275a4b;
+  --mist: #eff5ea; /* main text */
+  --sage: #9db3a8; /* muted text */
 
-  /* Fonts */
-  --font-body: "Inter", sans-serif;
-  --font-heading: "Poppins", sans-serif;
+  /* shadcn semantic tokens */
+  --background: var(--forest-950);
+  --foreground: var(--mist);
+  --card: var(--forest-800);
+  --card-foreground: var(--mist);
+  --popover: var(--forest-800);
+  --popover-foreground: var(--mist);
+  --primary: var(--lime);
+  --primary-foreground: var(--forest-950);
+  --secondary: var(--forest-700);
+  --secondary-foreground: var(--mist);
+  --muted: var(--forest-900);
+  --muted-foreground: var(--sage);
+  --accent: var(--forest-700);
+  --accent-foreground: var(--mist);
+  --destructive: #ff5a5f;
+  --border: rgb(239 245 234 / 12%);
+  --input: rgb(239 245 234 / 16%);
+  --ring: var(--lime);
 
-   /* Shadow */
-  --filter-shadow: 0px 79px 128px rgba(192, 192, 192, 0.09), 0px 28.8363px 46.7221px rgba(192, 192, 192, 0.0598508), 0px 13.9995px 22.6827px rgba(192, 192, 192, 0.0475723), 0px 6.86281px 11.1195px rgba(192, 192, 192, 0.0380675), 0px 2.71357px 4.39666px rgba(192, 192, 192, 0.0270615);
+  --chart-1: var(--lime);
+  --chart-2: var(--coral);
+  --chart-3: #5eead4;
+  --chart-4: #b9a4ff;
+  --chart-5: var(--sage);
 
+  --radius: 0.875rem;
+
+  --sidebar: var(--forest-900);
+  --sidebar-foreground: var(--mist);
+  --sidebar-primary: var(--lime);
+  --sidebar-primary-foreground: var(--forest-950);
+  --sidebar-accent: var(--forest-700);
+  --sidebar-accent-foreground: var(--mist);
+  --sidebar-border: rgb(239 245 234 / 12%);
+  --sidebar-ring: var(--lime);
 }
 
-@theme {
-  --color-primary: #4640DE;
-  --color-secondary: #26A4FF;
-  --color-border: #E5E7EB;
-  --color-text: #7C8493;
-  --color-nav: #515B6F;
-  --color-heading: #25324B;
-}
- 
+@theme inline {
+  /* Fonts come from next/font in app/layout.tsx */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, sans-serif;
 
-/* Base styles */
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-body);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Brand colours as utilities: bg-lime, text-coral, bg-surface … */
+  --color-lime: var(--lime);
+  --color-lime-hover: var(--lime-hover);
+  --color-coral: var(--coral);
+  --color-surface: var(--forest-900);
+  --color-forest-950: var(--forest-950);
+  --color-forest-900: var(--forest-900);
+  --color-forest-800: var(--forest-800);
+  --color-forest-700: var(--forest-700);
+  --color-forest-600: var(--forest-600);
+
+  /* Legacy names used by pages not yet rebuilt */
+  --color-heading: var(--foreground);
+  --color-text: var(--muted-foreground);
+  --color-nav: var(--muted-foreground);
+
+  /* Company strip on the landing page */
+  --animate-marquee: marquee 40s linear infinite;
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading);
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans antialiased;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading tracking-tight;
+  }
+  ::selection {
+    @apply bg-primary text-primary-foreground;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

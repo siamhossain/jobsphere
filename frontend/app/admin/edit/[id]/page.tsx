@@ -20,7 +20,14 @@ export default function EditJobPage() {
   useEffect(() => {
     async function loadJob() {
       const job = await getJobById(id as string);
-      setForm(job);
+      setForm({
+        title: job.title,
+        company: job.company,
+        location: job.location,
+        category: job.category,
+        description: job.description,
+        featured: job.featured ?? false,
+      });
     }
 
     loadJob();

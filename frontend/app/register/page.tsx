@@ -4,12 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { registerUser } from "@/lib/auth";
 import { useRouter } from "next/navigation";
-import { useContext } from "react";
-import { AuthContext } from "@/context/AuthContext";
+import { useAuth } from "@/context/AuthContext";
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { updateUser } = useContext(AuthContext);
+  const { updateUser } = useAuth();
 
   const [form, setForm] = useState({
     name: "",

@@ -1,45 +1,60 @@
-import JobCard from "@/components/jobs/JobCard";
-import JobFilter from "@/components/jobs/JobFilter";
+import type { Metadata } from "next";
 import { getJobs } from "@/lib/api";
+import { Container } from "@/components/shared/Container";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { JobGrid, JobsUnavailable } from "@/components/jobs/JobGrid";
+import type { Job, JobFilters } from "@/types/job";
 
-type SearchParams = {
-  search?: string;
-  location?: string;
-  category?: string;
+export const metadata: Metadata = {
+  title: "Find jobs",
+  description: "Browse every open role on JobSphere.",
 };
 
 type Props = {
-  searchParams: Promise<SearchParams>;
+  searchParams: Promise<JobFilters>;
 };
 
 export default async function JobsPage({ searchParams }: Props) {
-  const params = await searchParams;
+  const { search, location, category } = await searchParams;
+  const filtered = Boolean(search || location || category);
 
-  const jobs = await getJobs({
-    search: params.search,
-    location: params.location,
-    category: params.category,
-  });
+  let jobs: Job[] | null = null;
+  try {
+    jobs = await getJobs({ search, location, category });
+  } catch {
+    jobs = null;
+  }
+
+  const summary = [search && `“${search}”`, category, location].filter(Boolean).join(" · ");
 
   return (
-    <div className="job-list">
-      <div className="container-main mt-[70px] py-[70px]">
-        <h1 className="text-3xl md:text-4xl font-bold text-center mb-12">
-          Available Jobs
-          <span className="block w-20 h-1 bg-primary mx-auto mt-4"></span>
-        </h1>
-        {/* <JobFilter /> */}
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
-          {jobs.map((job: any) => (
-            <JobCard key={job._id} job={job} />
-          ))}
-        </div>
-
-        {jobs.length === 0 && (
-          <p className="text-center text-gray-500 mt-10">No jobs found.</p>
+    <>
+      <PageHeader
+        title={category ? `${category} jobs` : "Find your next job"}
+        description={filtered ? `Results for ${summary}` : "Every open role on JobSphere, newest first."}
+      >
+        {jobs && (
+          <p className="text-sm font-medium text-primary">
+            {jobs.length} {jobs.length === 1 ? "job" : "jobs"} found
+          </p>
         )}
-      </div>
-    </div>
+      </PageHeader>
+
+      <Container className="py-12 md:py-16">
+        {jobs ? (
+          <JobGrid
+            jobs={jobs}
+            variant="list"
+            empty={{
+              title: "No jobs match your search",
+              description: "Try a different keyword or location, or clear the filters to see every job.",
+              action: filtered ? { label: "Clear filters", href: "/jobs" } : undefined,
+            }}
+          />
+        ) : (
+          <JobsUnavailable />
+        )}
+      </Container>
+    </>
   );
 }

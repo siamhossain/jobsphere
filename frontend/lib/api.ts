@@ -1,149 +1,79 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { API_URL } from "@/lib/config";
+import { getToken } from "@/lib/auth";
+import type { ApplicationInput, Job, JobFilters, JobInput } from "@/types/job";
 
-type JobFilter = {
-  search?: string;
-  location?: string;
-  category?: string;
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+type RequestOptions = Omit<RequestInit, "body"> & {
+  body?: unknown;
+  /** Send the saved login token. Needed for admin-only routes. */
+  auth?: boolean;
 };
 
-export async function getJobs(filters: JobFilter = {}) {
+/**
+ * Calls the API and returns `result.data`.
+ * The backend answers `{ success, data }`, or `{ message }` / `{ msg }` on errors.
+ */
+async function request<T>(path: string, { body, auth, headers, ...init }: RequestOptions = {}): Promise<T> {
+  const token = auth ? getToken() : null;
 
-    const params = new URLSearchParams();
-
-    if (filters?.search) params.append("search", filters.search);
-    if (filters?.location) params.append("location", filters.location);
-    if (filters?.category) params.append("category", filters.category);  
-
-    const res = await fetch(
-        // `${API_URL}/jobs${params.toString() ? `?${params.toString()}` : ""}`,
-        `${API_URL}/jobs?${params.toString()}`,
-        { cache: "no-store" }
-    );
-
-    if (!res.ok) throw new Error("Failed to fetch jobs");
-
-    const result = await res.json();
-
-    return result.data;
-}
-
-export async function getJobById(id: string) {
-  const res = await fetch(`${API_URL}/jobs/${id}`, {
+  const res = await fetch(`${API_URL}${path}`, {
     cache: "no-store",
+    ...init,
+    headers: {
+      ...(body !== undefined && { "Content-Type": "application/json" }),
+      ...(token && { Authorization: `Bearer ${token}` }),
+      ...headers,
+    },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
   });
 
-  if (!res.ok) throw new Error("Failed to fetch job");
-
-  const result = await res.json();
-
-  return result.data;
-}
-
-export async function createJob(data: any) {
-  const res = await fetch(`${API_URL}/jobs`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-
-  if (!res.ok) throw new Error("Failed to create job");
-
-  const result = await res.json();
-
-  return result.data;
-}
-
-// export async function applyToJob(data: any) {
-//   const res = await fetch(`${API_URL}/applications`, {
-//     method: "POST",
-//     headers: { "Content-Type": "application/json" },
-//     body: JSON.stringify(data),
-//   });
-
-//   if (!res.ok) throw new Error("Failed to apply");
-  
-//   const result = await res.json();
-
-//   return result.data;
-// }
-
-export async function applyToJob(data: any) {
-  const res = await fetch(`${API_URL}/applications`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-
-  const result = await res.json();
+  const result = await res.json().catch(() => ({}));
 
   if (!res.ok) {
-    console.error("Backend error:", result);
-    throw new Error(result.message || "Failed to apply");
+    throw new ApiError(result.message || result.msg || `Request failed (${res.status})`, res.status);
   }
 
-  return result.data;
+  return result.data as T;
 }
 
-export async function deleteJob(id: string) {
-  const res = await fetch(`${API_URL}/jobs/${id}`, {
-    method: "DELETE",
-  });
-
-  if (!res.ok) throw new Error("Failed to delete job");
-
-  const result = await res.json();
-
-  return result;
+function toQuery(filters: JobFilters = {}) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value) params.append(key, value);
+  }
+  const query = params.toString();
+  return query ? `?${query}` : "";
 }
 
-export async function updateJob(id: string, data: any) {
-  const res = await fetch(`${API_URL}/jobs/${id}`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(data),
-  });
+/* ---------- Jobs (public) ---------- */
 
-  if (!res.ok) throw new Error("Failed to update job");
+export const getJobs = (filters: JobFilters = {}) => request<Job[]>(`/jobs${toQuery(filters)}`);
 
-  const result = await res.json();
+export const getJobById = (id: string) => request<Job>(`/jobs/${id}`);
 
-  return result.data;
-}
+export const getFeaturedJobs = () => request<Job[]>("/jobs/featured");
 
-export async function getFeaturedJobs() {
-  const res = await fetch(`${API_URL}/jobs/featured`, {
-    cache: "no-store",
-  });
+export const getLatestJobs = () => request<Job[]>("/jobs/latest");
 
-  if (!res.ok) throw new Error("Failed to fetch featured jobs");
+/* ---------- Jobs (admin) ---------- */
 
-  const result = await res.json();
-  return result.data;
-}
+export const createJob = (data: JobInput) => request<Job>("/jobs", { method: "POST", body: data, auth: true });
 
-export async function getLatestJobs() {
-  const res = await fetch(`${API_URL}/jobs/latest`, {
-    cache: "no-store",
-  });
+export const updateJob = (id: string, data: Partial<JobInput>) =>
+  request<Job>(`/jobs/${id}`, { method: "PUT", body: data, auth: true });
 
-  if (!res.ok) throw new Error("Failed to fetch latest jobs");
+export const deleteJob = (id: string) => request<void>(`/jobs/${id}`, { method: "DELETE", auth: true });
 
-  const result = await res.json();
-  return result.data;
-}
+/* ---------- Applications ---------- */
 
-export async function fetchWithAuth(url: string, options: RequestInit = {}) {
-
-  const token = localStorage.getItem("token");
-
-  return fetch(url, {
-    ...options,
-    headers: {
-      ...options.headers,
-      "Authorization": `Bearer ${token}`,
-      "Content-Type": "application/json"
-    }
-  });
-};
+export const applyToJob = (data: ApplicationInput) =>
+  request<unknown>("/applications", { method: "POST", body: data, auth: true });

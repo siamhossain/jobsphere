@@ -1,29 +1,46 @@
-//
-
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { Container } from "@/components/shared/Container";
 
 export default function CtaSection() {
   return (
-    <section className="cta-section container-main py-[80px]">
-      <div className="bg-[linear-gradient(to_right,_rgb(79,70,229),_rgb(147,51,234),_rgb(219,39,119))] max-w-6xl mx-auto rounded-3xl p-12 md:p-20 text-center text-white">
-        <div className="cta-text-content w-full">
-          <h2 className="text-3xl md:text-5xl mb-6 text-center text-white">
-            Start posting jobs today
-          </h2>
-          <p className="text-xl mb-8 max-w-2xl mx-auto">
-            Start posting jobs for only $10. Reach thousands of job seekers and
-            find the perfect candidate.
-          </p>
-          <div className="flex justify-center">
-            <Link
-              href="/signup"
-              className="bg-white text-purple-600 px-8 py-4 rounded-xl hover:shadow-2xl transition-all text-lg"
-            >
-              Sign Up For Free
-            </Link>
+    <section className="pb-20 md:pb-28">
+      <Container>
+        <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-12 text-primary-foreground sm:px-12 md:py-16">
+          <span
+            className="pointer-events-none absolute -top-24 -right-24 size-80 rounded-full border-[40px] border-primary-foreground/8"
+            aria-hidden
+          />
+          <span
+            className="pointer-events-none absolute -bottom-32 left-1/3 size-72 rounded-full border-[32px] border-primary-foreground/6"
+            aria-hidden
+          />
+
+          <div className="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex max-w-2xl flex-col gap-3">
+              <h2 className="text-3xl leading-[1.08] font-bold md:text-5xl">Your next role is one search away</h2>
+              <p className="text-lg text-primary-foreground/75">
+                Create a free account to apply to any job on JobSphere in a few minutes.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-3">
+              <Link
+                href="/register"
+                className="inline-flex h-13 items-center gap-2 rounded-full bg-primary-foreground px-7 text-base font-semibold text-primary transition-transform hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"
+              >
+                Create free account
+                <ArrowUpRight className="size-4" aria-hidden />
+              </Link>
+              <Link
+                href="/jobs"
+                className="inline-flex h-13 items-center rounded-full border-2 border-primary-foreground/25 px-7 text-base font-semibold transition-colors hover:border-primary-foreground"
+              >
+                Browse jobs
+              </Link>
+            </div>
           </div>
         </div>
-      </div>
+      </Container>
     </section>
   );
 }

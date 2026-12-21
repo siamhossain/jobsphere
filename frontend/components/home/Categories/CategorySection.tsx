@@ -1,17 +1,19 @@
-import Heading from "@/components/home/Heading";
-import CategoryCards from "@/components/home/Categories/CategoryCard";
+import { Section } from "@/components/shared/Section";
+import { SectionHeader } from "@/components/shared/SectionHeader";
+import { CategoryGrid } from "@/components/home/Categories/CategoryGrid";
+import type { CategoryCount } from "@/lib/home";
 
-export default function CategorySection() {
+export default function CategorySection({ categories }: { categories: CategoryCount[] }) {
+  if (categories.length === 0) return null;
+
   return (
-    <section className="category-section pt-[50px] md:pt-[70px] pb-[50px] md:pb-[70px] bg-[linear-gradient(135deg,_rgb(253,242,248)_0%,_rgb(243,232,255)_100%)]">
-      <div className="container-main">
-        <Heading
-          title="Explore by"
-          coloredTitle=" category"
-          buttonText="Show All Jobs"
-        />
-        <CategoryCards />
-      </div>
-    </section>
+    <Section>
+      <SectionHeader
+        title="Browse by category"
+        description="Jump straight to the kind of work you do best."
+        action={{ label: "All jobs", href: "/jobs" }}
+      />
+      <CategoryGrid categories={categories} />
+    </Section>
   );
 }

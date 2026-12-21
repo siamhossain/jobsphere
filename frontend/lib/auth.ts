@@ -1,82 +1,63 @@
-import { User } from "@/types/user";
+import { API_URL } from "@/lib/config";
+import type { AuthResponse, User } from "@/types/user";
 
-const API_URL = "http://localhost:5000/api";
+const TOKEN_KEY = "token";
+const USER_KEY = "user";
 
-export const saveAuthData = (data: any) => {
-  localStorage.setItem("token", data.token);
-  localStorage.setItem("user", JSON.stringify(data.user));
-};
+const isBrowser = () => typeof window !== "undefined";
 
-export const loginUser = async (email: string, password: string) => {
-  const res = await fetch(`${API_URL}/auth/login`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ email, password })
-  });
+/** Fired on this tab whenever the saved session changes. Other tabs get the native "storage" event. */
+export const AUTH_CHANGE_EVENT = "jobsphere:auth-change";
+const notifyAuthChange = () => window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
 
-  const data = await res.json();
+/** Raw saved user JSON; a stable string, so it can be used as a store snapshot. */
+export const getUserSnapshot = (): string | null => (isBrowser() ? localStorage.getItem(USER_KEY) : null);
 
-  if (!res.ok) {
-    throw new Error(data.msg || "Login failed");
-  }
+export const getToken = (): string | null => (isBrowser() ? localStorage.getItem(TOKEN_KEY) : null);
 
-  saveAuthData(data);
-
-  return data.user as User;
-};
-
-export const registerUser = async (form: {
-  name: string;
-  email: string;
-  password: string;
-}) => {
-  const res = await fetch(`${API_URL}/auth/register`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(form)
-  });
-
-  const data = await res.json();
-
-  if (!res.ok) {
-    throw new Error(data.message || "Registration failed");
-  }
-
-  saveAuthData(data); // AUTO LOGIN HERE
-
-  return data.user as User;
-};
-
-// export const getUser = (): User | null => {
-//   if (typeof window === "undefined") return null;
-
-//   const user = localStorage.getItem("user");
-//   return user ? JSON.parse(user) : null;
-// };
-
-export const getUser = (): User | null => {
-  if (typeof window === "undefined") return null;
-
+export const parseUser = (raw: string | null): User | null => {
+  if (!raw || raw === "undefined") return null;
   try {
-    const user = localStorage.getItem("user");
-
-    if (!user || user === "undefined") return null;
-
-    return JSON.parse(user);
-  } catch (err) {
-    console.error("Invalid user in localStorage");
+    return JSON.parse(raw) as User;
+  } catch {
     return null;
   }
 };
 
+export const getUser = (): User | null => parseUser(getUserSnapshot());
 
-//logout function
+const saveAuthData = ({ token, user }: AuthResponse) => {
+  localStorage.setItem(TOKEN_KEY, token);
+  localStorage.setItem(USER_KEY, JSON.stringify(user));
+  notifyAuthChange();
+};
+
+async function authRequest(path: string, body: Record<string, string>, fallbackError: string) {
+  const res = await fetch(`${API_URL}/auth/${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+  const data = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    throw new Error(data.message || data.msg || fallbackError);
+  }
+
+  saveAuthData(data as AuthResponse);
+  return (data as AuthResponse).user;
+}
+
+export const loginUser = (email: string, password: string) =>
+  authRequest("login", { email, password }, "Login failed");
+
+export const registerUser = (form: { name: string; email: string; password: string }) =>
+  authRequest("register", form, "Registration failed");
+
+/** Clears the saved session. The caller decides where to navigate next. */
 export const logoutUser = () => {
-  localStorage.removeItem("token");
-  localStorage.removeItem("user");
-  window.location.href = "/";
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
+  notifyAuthChange();
 };

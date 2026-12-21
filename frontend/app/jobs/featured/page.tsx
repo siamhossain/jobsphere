@@ -1,13 +1,20 @@
+import type { Metadata } from "next";
+import { Container } from "@/components/shared/Container";
+import { PageHeader } from "@/components/shared/PageHeader";
 import FeaturedJobCards from "@/components/home/Featured/FeaturedJobCards";
 
-export default async function FeaturedJobsPage() {
-  return (
-    <div className="featured-job-section py-10 pt-[110px]">
-      <div className="container-main">
-        <h1 className="text-3xl font-bold mb-6">Featured Jobs</h1>
+export const metadata: Metadata = {
+  title: "Featured jobs",
+  description: "Hand-picked roles from teams that are actively hiring.",
+};
 
+export default function FeaturedJobsPage() {
+  return (
+    <>
+      <PageHeader title="Featured jobs" description="Hand-picked roles from teams that are actively hiring." />
+      <Container className="py-12 md:py-16">
         <FeaturedJobCards />
-      </div>
-    </div>
+      </Container>
+    </>
   );
 }

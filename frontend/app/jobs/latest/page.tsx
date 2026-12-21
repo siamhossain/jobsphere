@@ -1,21 +1,20 @@
-import { getLatestJobs } from "@/lib/api";
+import type { Metadata } from "next";
+import { Container } from "@/components/shared/Container";
+import { PageHeader } from "@/components/shared/PageHeader";
+import LatestJobCards from "@/components/home/Latest/LatestJobCards";
 
-export default async function LatestJobsPage() {
-  const jobs = await getLatestJobs();
+export const metadata: Metadata = {
+  title: "Latest jobs",
+  description: "The newest openings on JobSphere.",
+};
 
+export default function LatestJobsPage() {
   return (
-    <div className="container mx-auto py-10 pt-[110px]">
-      <h1 className="text-3xl font-bold mb-6">Latest Jobs</h1>
-
-      <div className="grid grid-cols-3 gap-6">
-        {jobs.map((job: any) => (
-          <div key={job._id} className="border p-4 rounded">
-            <h3 className="font-semibold">{job.title}</h3>
-            <p>{job.company}</p>
-            <p className="text-sm text-gray-500">{job.location}</p>
-          </div>
-        ))}
-      </div>
-    </div>
+    <>
+      <PageHeader title="Latest jobs" description="Fresh openings, newest first." />
+      <Container className="py-12 md:py-16">
+        <LatestJobCards />
+      </Container>
+    </>
   );
 }

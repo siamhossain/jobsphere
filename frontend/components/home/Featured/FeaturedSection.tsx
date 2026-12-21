@@ -1,17 +1,17 @@
-import Heading from "@/components/home/Heading";
+import { Section } from "@/components/shared/Section";
+import { SectionHeader } from "@/components/shared/SectionHeader";
 import FeaturedJobCards from "@/components/home/Featured/FeaturedJobCards";
 
 export default function FeaturedSection() {
   return (
-    <section className="featured-job-section py-20 px-4 bg-gradient-to-b from-purple-50 to-white">
-      <div className="container-main">
-        <Heading
-          title="Featured"
-          coloredTitle=" Jobs"
-          buttonText="Show All Jobs"
-        />
-        <FeaturedJobCards />
-      </div>
-    </section>
+    <Section tone="surface">
+      <SectionHeader
+        eyebrow="Hand-picked"
+        title="Featured jobs"
+        description="Standout roles from teams that are actively hiring."
+        action={{ label: "See all featured", href: "/jobs/featured" }}
+      />
+      <FeaturedJobCards limit={4} />
+    </Section>
   );
 }

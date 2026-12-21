@@ -1,35 +1,52 @@
 "use client";
 
-import { createContext, useState, useEffect } from "react";
-import { getUser } from "@/lib/auth";
+import { createContext, useContext, useMemo, useSyncExternalStore } from "react";
+import { AUTH_CHANGE_EVENT, getUserSnapshot, logoutUser, parseUser } from "@/lib/auth";
+import type { User } from "@/types/user";
 
-export const AuthContext = createContext<any>(null);
-
-export const AuthProvider = ({ children }: any) => {
-  const [user, setUser] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-
-  // Load user on first mount (same as your Navbar logic)
-  useEffect(() => {
-    const u = getUser();
-    setUser(u);
-    setLoading(false);
-  }, []);
-
-  // 🔥 Called after login/register
-  const updateUser = () => {
-    const u = getUser();
-    setUser(u);
-  };
-
-  // 🔥 Called after logout
-  const clearUser = () => {
-    setUser(null);
-  };
-
-  return (
-    <AuthContext.Provider value={{ user, loading, updateUser, clearUser }}>
-      {children}
-    </AuthContext.Provider>
-  );
+type AuthContextValue = {
+  user: User | null;
+  /** True during server render and hydration, before the saved session can be read. */
+  loading: boolean;
+  isAdmin: boolean;
+  /** Kept for existing callers; login and register already update the user. */
+  updateUser: () => void;
+  logout: () => void;
 };
+
+export const AuthContext = createContext<AuthContextValue | null>(null);
+
+function subscribe(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener(AUTH_CHANGE_EVENT, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(AUTH_CHANGE_EVENT, onChange);
+  };
+}
+
+const noopSubscribe = () => () => {};
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const raw = useSyncExternalStore(subscribe, getUserSnapshot, () => null);
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
+
+  const value = useMemo<AuthContextValue>(() => {
+    const user = parseUser(raw);
+    return {
+      user,
+      loading: !hydrated,
+      isAdmin: user?.role === "admin",
+      updateUser: () => {},
+      logout: logoutUser,
+    };
+  }, [raw, hydrated]);
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error("useAuth must be used inside <AuthProvider>");
+  return ctx;
+}

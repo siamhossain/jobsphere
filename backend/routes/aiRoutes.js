@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
-// const {getAIResponse} = require("../controllers/aiController.js");
+// const { analyzeResumeMatch } = require("../controllers/aiController.js");
 
 
-// router.post('/resume-match/:jobId', getAIResponse);
+// router.post('/resume-match/:jobId', analyzeResumeMatch);
 module.exports = router;

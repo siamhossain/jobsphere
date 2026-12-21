@@ -9,8 +9,6 @@ type AuthContextValue = {
   /** True during server render and hydration, before the saved session can be read. */
   loading: boolean;
   isAdmin: boolean;
-  /** Kept for existing callers; login and register already update the user. */
-  updateUser: () => void;
   logout: () => void;
 };
 
@@ -37,7 +35,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       user,
       loading: !hydrated,
       isAdmin: user?.role === "admin",
-      updateUser: () => {},
       logout: logoutUser,
     };
   }, [raw, hydrated]);

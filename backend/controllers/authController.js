@@ -10,7 +10,7 @@ exports.register = async (req, res) => {
             return res.status(400).json({success: false, message: "Required fields missing"});
         }
 
-        existingUser = await User.findOne({email});
+        const existingUser = await User.findOne({email});
         if(existingUser) {
             return res.status(400).json({success: false, message: "User already exists"});
         }
